@@ -82,3 +82,65 @@ fun HomeScreen(
     }
 }
 
+    @Composable
+    fun HomeBody(
+        statusUiSiswa: StatusUiSiswa,
+        onSiswaClick: (Int) -> Unit,
+        retryAction: () -> Unit,
+        modifier: Modifier = Modifier
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = modifier
+        ) {
+            when (statusUiSiswa) {
+                is StatusUiSiswa.Loading -> LoadingScreen()
+                is StatusUiSiswa.Success -> DaftarSiswa(
+                    itemSiswa = statusUiSiswa.siswa,
+                    onSiswaClick = { onSiswaClick(it.id) }
+                )
+                is StatusUiSiswa.Error -> ErrorScreen(
+                    retryAction,
+                    modifier = modifier.fillMaxSize()
+                )
+            }
+        }
+    }
+
+@Composable
+fun LoadingScreen(modifier: Modifier = Modifier) {
+    CircularProgressIndicator(modifier = modifier.size(48.dp))
+}
+
+@Composable
+fun ErrorScreen(retryAction: () -> Unit, modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier,
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text(text = stringResource(R.string.gagal), modifier = Modifier.padding(16.dp))
+        Button(onClick = retryAction) {
+            Text(stringResource(R.string.retry))
+        }
+    }
+}
+
+@Composable
+fun DaftarSiswa(
+    itemSiswa: List<DataSiswa>,
+    onSiswaClick: (DataSiswa) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    LazyColumn(modifier = modifier) {
+        items(items = itemSiswa, key = { it.id }) { person ->
+            ItemSiswa(
+                siswa = person,
+                modifier = Modifier
+                    .padding(dimensionResource(id = R.dimen.padding_small))
+                    .clickable { onSiswaClick(person) }
+            )
+        }
+    }
+}
+
